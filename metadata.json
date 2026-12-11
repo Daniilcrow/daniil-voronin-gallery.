@@ -1,0 +1,6 @@
+{
+  "name": "Daniil Voronin — Gallery",
+  "description": "Portfolio, artworks, exhibitions, projects, and press of visual artist Daniil Voronin.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
