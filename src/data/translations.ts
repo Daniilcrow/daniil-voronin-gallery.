@@ -39,6 +39,9 @@ export const BASE_TRANSLATIONS: Record<Language, Record<string, string | string[
     inquiry: 'Inquire',
     availability: 'Availability and prices are confirmed by the artist upon request.',
     untitled: 'Untitled',
+    sending: 'Sending…',
+    sent: 'Thank you. Your message has been sent.',
+    sendError: 'Could not send the message right now. Please write directly to hellodancrow@gmail.com or use the links below.',
   },
   es: {
     About: 'CV y contacto',
@@ -76,6 +79,9 @@ export const BASE_TRANSLATIONS: Record<Language, Record<string, string | string[
     inquiry: 'Consultar',
     availability: 'El artista confirma la disponibilidad y los precios previa consulta.',
     untitled: 'Sin título',
+    sending: 'Enviando…',
+    sent: 'Gracias. Su mensaje ha sido enviado.',
+    sendError: 'No se pudo enviar el mensaje en este momento. Escriba directamente a hellodancrow@gmail.com o utilice los enlaces de abajo.',
   },
   de: {
     About: 'Lebenslauf & Kontakt',
@@ -113,6 +119,9 @@ export const BASE_TRANSLATIONS: Record<Language, Record<string, string | string[
     inquiry: 'Anfragen',
     availability: 'Verfügbarkeit und Preise werden vom Künstler auf Anfrage bestätigt.',
     untitled: 'Ohne Titel',
+    sending: 'Wird gesendet…',
+    sent: 'Vielen Dank. Ihre Nachricht wurde gesendet.',
+    sendError: 'Die Nachricht konnte derzeit nicht gesendet werden. Bitte schreiben Sie direkt an hellodancrow@gmail.com oder nutzen Sie die untenstehenden Links.',
   },
   ru: {
     About: 'Биография и контакты',
@@ -150,6 +159,9 @@ export const BASE_TRANSLATIONS: Record<Language, Record<string, string | string[
     inquiry: 'Узнать подробнее',
     availability: 'Наличие и цены уточняются у художника по запросу.',
     untitled: 'Без названия',
+    sending: 'Отправка…',
+    sent: 'Спасибо! Ваше сообщение отправлено.',
+    sendError: 'Не удалось отправить сообщение. Пожалуйста, напишите напрямую на hellodancrow@gmail.com или используйте ссылки ниже.',
   },
 };
 

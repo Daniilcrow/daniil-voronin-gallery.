@@ -114,3 +114,7 @@ main.contact-page #contact-form a:hover {color:#555;}
 [hidden] { display: none !important; }
 .work-description { display: block; }
 #contact-form button:disabled { opacity: 0.45; cursor: default; }
+#contact-form .hp-field { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+#form-status { margin-top: 14px; }
+#form-status.sent { color: #222; }
+
