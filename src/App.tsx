@@ -18,6 +18,7 @@ import type {
 } from './types';
 
 const content = rawContent as GalleryContent;
+const CONTACT_ENDPOINT = 'https://daniilcrow-contact.hellodancrow.workers.dev';
 
 function localized(obj: LocalizedText | undefined, lang: Language): string {
   return obj?.[lang] || obj?.en || '';
@@ -60,6 +61,14 @@ export default function App() {
 
   const [lightboxIndex, setLightboxIndex] = useState<number>(0);
   const [lightboxOpen, setLightboxOpen] = useState<boolean>(false);
+
+  const [contactName, setContactName] = useState<string>('');
+  const [contactEmail, setContactEmail] = useState<string>('');
+  const [contactMessage, setContactMessage] = useState<string>('');
+  const [contactHoney, setContactHoney] = useState<string>('');
+  const [contactStatus, setContactStatus] = useState<
+    'idle' | 'sending' | 'sent' | 'error'
+  >('idle');
 
   const menuDialogRef = useRef<HTMLDialogElement | null>(null);
   const menuToggleRef = useRef<HTMLButtonElement | null>(null);
@@ -249,8 +258,39 @@ export default function App() {
         ? 'Selected Works'
         : name;
     setCurrent(target);
+    if (target !== 'Contact') setContactStatus('idle');
     if (isCompact) setMenuOpen(false);
     if (shouldScroll) window.scrollTo(0, 0);
+  };
+
+  const handleContactSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!CONTACT_ENDPOINT || contactHoney) return;
+    const nameVal = contactName.trim();
+    const emailVal = contactEmail.trim();
+    const messageVal = contactMessage.trim();
+    if (!nameVal || !emailVal || !messageVal) return;
+
+    setContactStatus('sending');
+    try {
+      const response = await fetch(CONTACT_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: nameVal,
+          email: emailVal,
+          message: messageVal,
+          _honey: contactHoney,
+        }),
+      });
+      if (!response.ok) throw new Error('Request failed');
+      setContactName('');
+      setContactEmail('');
+      setContactMessage('');
+      setContactStatus('sent');
+    } catch {
+      setContactStatus('error');
+    }
   };
 
   const handleLanguageChange = (nextLang: Language) => {
@@ -451,8 +491,20 @@ export default function App() {
     }
 
     if (effectiveCurrent === 'Contact') {
+      const hasEndpoint = Boolean(CONTACT_ENDPOINT);
+      const isSending = contactStatus === 'sending';
       return (
-        <form id="contact-form" onSubmit={(e) => e.preventDefault()}>
+        <form id="contact-form" onSubmit={handleContactSubmit}>
+          <input
+            type="text"
+            name="_honey"
+            className="hp-field"
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            value={contactHoney}
+            onChange={(e) => setContactHoney(e.target.value)}
+          />
           <label htmlFor="visitor-name">{t('name')} *</label>
           <input
             id="visitor-name"
@@ -461,6 +513,11 @@ export default function App() {
             placeholder={`${t('name')}…`}
             autoComplete="name"
             required
+            value={contactName}
+            onChange={(e) => {
+              setContactName(e.target.value);
+              if (contactStatus !== 'idle') setContactStatus('idle');
+            }}
           />
           <label htmlFor="visitor-email">{t('email')} *</label>
           <input
@@ -471,6 +528,11 @@ export default function App() {
             placeholder={`${t('email')}…`}
             autoComplete="email"
             required
+            value={contactEmail}
+            onChange={(e) => {
+              setContactEmail(e.target.value);
+              if (contactStatus !== 'idle') setContactStatus('idle');
+            }}
           />
           <label htmlFor="visitor-message">{t('message')} *</label>
           <textarea
@@ -479,14 +541,36 @@ export default function App() {
             maxLength={5000}
             placeholder={`${t('message')}…`}
             required
+            value={contactMessage}
+            onChange={(e) => {
+              setContactMessage(e.target.value);
+              if (contactStatus !== 'idle') setContactStatus('idle');
+            }}
           />
-          <button type="button" disabled>
-            {t('submit')}
+          <button type="submit" disabled={!hasEndpoint || isSending}>
+            {isSending ? t('sending') : t('submit')}
           </button>
-          <p id="form-status" role="status">
-            {t('notice')}
-          </p>
+          {!hasEndpoint && (
+            <p id="form-status" role="status">
+              {t('notice')}
+            </p>
+          )}
+          {hasEndpoint && contactStatus !== 'idle' && (
+            <p
+              id="form-status"
+              role="status"
+              className={contactStatus === 'sent' ? 'sent' : undefined}
+            >
+              {contactStatus === 'sending'
+                ? t('sending')
+                : contactStatus === 'sent'
+                  ? t('sent')
+                  : t('sendError')}
+            </p>
+          )}
           <p>
+            <a href="mailto:hello@daniilcrow.com">hello@daniilcrow.com</a>
+            <br />
             <a
               href="https://www.linkedin.com/in/daniil-voronin-674638a4/"
               target="_blank"
