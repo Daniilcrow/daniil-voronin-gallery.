@@ -278,4 +278,102 @@ main.contact-page #contact-form a:hover {color:#555;}
   color: #555;
 }
 
+/* About page (CV & Contact): precise spacing, typography, portrait alignment, and contact links */
+.about-entry .bio-photo {
+  display: block;
+  width: min(100%, 440px);
+  height: auto;
+  margin: 0 auto 42px 0 !important;
+}
+.about-entry .bio-paragraphs p {
+  margin: 0 0 24px 0 !important;
+  line-height: 1.7;
+}
+.about-entry .bio-paragraphs p:last-child {
+  margin-bottom: 0 !important;
+}
+.about-entry .education-section {
+  margin-top: 28px !important;
+}
+.about-entry .education-section h3 {
+  font-size: 25px !important;
+  font-weight: 500 !important;
+  margin: 0 0 24px 0 !important;
+  color: #999;
+}
+.about-entry .education-items .education-item {
+  margin: 0 0 20px 0 !important;
+  line-height: 1.7;
+  color: #999;
+}
+.about-entry .education-items .education-item:last-child {
+  margin-bottom: 0 !important;
+}
+.about-entry .about-contact-links {
+  margin-top: 24px !important;
+  line-height: 1.7;
+}
+.about-entry .about-contact-links a {
+  display: inline;
+  color: #999;
+  font-size: 17px;
+  font-weight: 400;
+  text-decoration: underline !important;
+  text-underline-offset: 3px;
+  transition: color 0.15s ease;
+}
+.about-entry .about-contact-links a:hover {
+  color: #555;
+}
+
+/* Navigation menu & Header elements: remove persistent mouse/touch focus outline, preserve :focus-visible */
+button:focus, a:focus {
+  outline: none !important;
+}
+button:focus-visible, a:focus-visible {
+  outline: 2px solid #777 !important;
+  outline-offset: 4px !important;
+}
+#home:focus, nav button:focus, nav a:focus, #languages button:focus, #top-languages button:focus {
+  outline: none !important;
+}
+#home:focus-visible, nav button:focus-visible, nav a:focus-visible, #languages button:focus-visible, #top-languages button:focus-visible {
+  outline: 2px solid #777 !important;
+  outline-offset: 4px !important;
+}
+
+/* Gallery layout refinements matching Vladimir Semenskiy reference */
+/* List view adjustments */
+main:has(#gallery:not(.grid-mode)) > h2#heading {
+  margin-top: -8px !important;
+  margin-bottom: 12px !important;
+}
+main:has(#gallery:not(.grid-mode)) > #years {
+  margin-bottom: 38px !important;
+}
+#gallery:not(.grid-mode) > figure:first-child {
+  margin-top: -15px !important;
+}
+
+/* Grid view adjustments */
+#gallery.grid-mode ~ h2#heading,
+#gallery.grid-mode ~ #years {
+  display: none !important;
+}
+main:has(#gallery.grid-mode) {
+  padding-top: 64px !important;
+}
+#gallery.grid-mode ~ #toolbar {
+  top: 64px !important;
+  right: 1.6vw !important;
+  margin: 0 0 24px !important;
+}
+@media(max-width:1390px) {
+  main:has(#gallery.grid-mode) {
+    padding-top: clamp(18px, 2.3vw, 32px) !important;
+  }
+}
+
+
+
 

@@ -522,7 +522,7 @@ export default function App() {
     if (effectiveCurrent === 'About') {
       const eduList = content.education[lang] || content.education.en;
       return (
-        <>
+        <article className="about-entry">
           <img
             className="bio-photo"
             src={content.portrait}
@@ -530,14 +530,20 @@ export default function App() {
             width={922}
             height={1394}
           />
-          {bioParagraphs.map((paragraph, idx) => (
-            <p key={idx}>{paragraph}</p>
-          ))}
-          <h3>{eduList[0]}</h3>
-          {eduList.slice(1).map((line, idx) => (
-            <p key={idx}>{line}</p>
-          ))}
-          <p>
+          <div className="bio-paragraphs">
+            {bioParagraphs.map((paragraph, idx) => (
+              <p key={idx}>{paragraph}</p>
+            ))}
+          </div>
+          <div className="education-section">
+            <h3>{eduList[0]}</h3>
+            <div className="education-items">
+              {eduList.slice(1).map((line, idx) => (
+                <p key={idx} className="education-item">{line}</p>
+              ))}
+            </div>
+          </div>
+          <p className="about-contact-links">
             <a href="mailto:hello@daniilcrow.com">hello@daniilcrow.com</a>
             <br />
             <a
@@ -548,17 +554,31 @@ export default function App() {
               LinkedIn | Daniil Voronin
             </a>
             <br />
-            <a href="https://www.instagram.com/daniilcrow/">
+            <a
+              href="https://www.instagram.com/daniilcrow/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               Instagram — @daniilcrow
             </a>
             <br />
-            <a href="https://artclever.com">artclever.com</a>
+            <a
+              href="https://artclever.com"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              artclever.com
+            </a>
             <br />
-            <a href="https://www.instagram.com/artclever_en/">
+            <a
+              href="https://www.instagram.com/artclever_en/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               Instagram — @artclever_en
             </a>
           </p>
-        </>
+        </article>
       );
     }
 
