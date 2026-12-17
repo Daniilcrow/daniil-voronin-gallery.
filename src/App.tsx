@@ -2,12 +2,17 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import rawContent from './data/content.json';
 import {
   BASE_TRANSLATIONS,
+  CONTACT_TEXT,
+  EMAIL_VALIDATION_TEXT,
   EXHIBITION_VISUALIZATION_LABELS,
   LANGUAGES,
   MENU_ACCESSIBILITY_LABELS,
+  MESSAGE_LIMIT,
+  MESSAGE_LIMIT_TEXT,
   MOUNTAIN_PARK_LABELS,
   PRESS_HEADINGS,
   PROJECTS_HEADINGS,
+  SUBMIT_BUTTON_LABELS,
 } from './data/translations';
 import type {
   EditorialItem,
@@ -19,6 +24,8 @@ import type {
 
 const content = rawContent as GalleryContent;
 const CONTACT_ENDPOINT = 'https://daniilcrow-contact.hellodancrow.workers.dev';
+const COMPACT_MEDIA_QUERY =
+  '(max-width:1390px), (hover:none) and (pointer:coarse) and (max-device-width:1024px)';
 
 function localized(obj: LocalizedText | undefined, lang: Language): string {
   return obj?.[lang] || obj?.en || '';
@@ -54,7 +61,7 @@ export default function App() {
   const [mode, setMode] = useState<'list' | 'grid'>('list');
   const [isCompact, setIsCompact] = useState<boolean>(() =>
     typeof window !== 'undefined'
-      ? window.matchMedia('(max-width:1390px)').matches
+      ? window.matchMedia(COMPACT_MEDIA_QUERY).matches
       : false,
   );
   const [menuOpen, setMenuOpen] = useState<boolean>(false);
@@ -64,11 +71,17 @@ export default function App() {
 
   const [contactName, setContactName] = useState<string>('');
   const [contactEmail, setContactEmail] = useState<string>('');
+  const [emailInvalid, setEmailInvalid] = useState<boolean>(false);
+  const [emailError, setEmailError] = useState<string>('');
   const [contactMessage, setContactMessage] = useState<string>('');
   const [contactHoney, setContactHoney] = useState<string>('');
   const [contactStatus, setContactStatus] = useState<
     'idle' | 'sending' | 'sent' | 'error'
   >('idle');
+  const [statusMessage, setStatusMessage] = useState<string>('');
+  const [statusState, setStatusState] = useState<'success' | 'error' | undefined>(
+    undefined,
+  );
 
   const menuDialogRef = useRef<HTMLDialogElement | null>(null);
   const menuToggleRef = useRef<HTMLButtonElement | null>(null);
@@ -194,7 +207,7 @@ export default function App() {
   }, [lang]);
 
   useEffect(() => {
-    const mq = window.matchMedia('(max-width:1390px)');
+    const mq = window.matchMedia(COMPACT_MEDIA_QUERY);
     const onChange = (e: MediaQueryListEvent) => {
       setIsCompact(e.matches);
       if (!e.matches) {
@@ -258,38 +271,95 @@ export default function App() {
         ? 'Selected Works'
         : name;
     setCurrent(target);
-    if (target !== 'Contact') setContactStatus('idle');
+    if (target !== 'Contact') {
+      setContactStatus('idle');
+      setStatusState(undefined);
+      setStatusMessage('');
+      setEmailInvalid(false);
+      setEmailError('');
+    }
     if (isCompact) setMenuOpen(false);
     if (shouldScroll) window.scrollTo(0, 0);
   };
 
+  const validateEmail = (val: string, reportError = false) => {
+    const trimmed = val.trim();
+    const pattern = /.+@.+[.].+/;
+    const valid = pattern.test(trimmed);
+    if (!valid && reportError) {
+      setEmailInvalid(true);
+      setEmailError(
+        trimmed === ''
+          ? EMAIL_VALIDATION_TEXT[lang][0]
+          : EMAIL_VALIDATION_TEXT[lang][1],
+      );
+    } else if (valid) {
+      setEmailInvalid(false);
+      setEmailError('');
+    }
+    return valid;
+  };
+
   const handleContactSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!CONTACT_ENDPOINT || contactHoney) return;
+    if (contactHoney) return;
     const nameVal = contactName.trim();
     const emailVal = contactEmail.trim();
     const messageVal = contactMessage.trim();
-    if (!nameVal || !emailVal || !messageVal) return;
+
+    if (contactMessage.length > MESSAGE_LIMIT) {
+      setStatusState('error');
+      setStatusMessage(MESSAGE_LIMIT_TEXT[lang][1]);
+      return;
+    }
+
+    if (!nameVal || !emailVal || !messageVal) {
+      setStatusState('error');
+      setStatusMessage(CONTACT_TEXT[lang].invalid);
+      return;
+    }
+
+    const emailValid = validateEmail(emailVal, true);
+    if (!emailValid) return;
 
     setContactStatus('sending');
+    setStatusState(undefined);
+    setStatusMessage('');
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 20000);
+
     try {
       const response = await fetch(CONTACT_ENDPOINT, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
         body: JSON.stringify({
           name: nameVal,
           email: emailVal,
           message: messageVal,
           _honey: contactHoney,
         }),
+        signal: controller.signal,
+        cache: 'no-store',
       });
+      clearTimeout(timer);
       if (!response.ok) throw new Error('Request failed');
       setContactName('');
       setContactEmail('');
+      setEmailInvalid(false);
+      setEmailError('');
       setContactMessage('');
       setContactStatus('sent');
+      setStatusState('success');
+      setStatusMessage(CONTACT_TEXT[lang].success);
     } catch {
+      clearTimeout(timer);
       setContactStatus('error');
+      setStatusState('error');
+      setStatusMessage(CONTACT_TEXT[lang].error);
     }
   };
 
@@ -468,6 +538,8 @@ export default function App() {
             <p key={idx}>{line}</p>
           ))}
           <p>
+            <a href="mailto:hello@daniilcrow.com">hello@daniilcrow.com</a>
+            <br />
             <a
               href="https://www.linkedin.com/in/daniil-voronin-674638a4/"
               target="_blank"
@@ -491,8 +563,8 @@ export default function App() {
     }
 
     if (effectiveCurrent === 'Contact') {
-      const hasEndpoint = Boolean(CONTACT_ENDPOINT);
       const isSending = contactStatus === 'sending';
+      const msgLen = contactMessage.length;
       return (
         <form id="contact-form" onSubmit={handleContactSubmit}>
           <input
@@ -502,6 +574,17 @@ export default function App() {
             tabIndex={-1}
             autoComplete="off"
             aria-hidden="true"
+            style={{
+              position: 'absolute',
+              left: '-9999px',
+              width: '1px',
+              height: '1px',
+              opacity: 0,
+              pointerEvents: 'none',
+              margin: 0,
+              padding: 0,
+              border: 0,
+            }}
             value={contactHoney}
             onChange={(e) => setContactHoney(e.target.value)}
           />
@@ -510,13 +593,13 @@ export default function App() {
             id="visitor-name"
             name="name"
             maxLength={120}
-            placeholder={`${t('name')}…`}
+            placeholder={CONTACT_TEXT[lang].placeholders[0]}
             autoComplete="name"
             required
             value={contactName}
             onChange={(e) => {
               setContactName(e.target.value);
-              if (contactStatus !== 'idle') setContactStatus('idle');
+              if (statusState) setStatusState(undefined);
             }}
           />
           <label htmlFor="visitor-email">{t('email')} *</label>
@@ -525,50 +608,64 @@ export default function App() {
             name="email"
             type="email"
             maxLength={254}
-            placeholder={`${t('email')}…`}
+            placeholder={CONTACT_TEXT[lang].placeholders[1]}
             autoComplete="email"
+            pattern=".+@.+[.].+"
+            aria-describedby="email-error"
+            aria-invalid={emailInvalid ? 'true' : undefined}
             required
             value={contactEmail}
+            onBlur={() => {
+              if (contactEmail) validateEmail(contactEmail, true);
+            }}
             onChange={(e) => {
               setContactEmail(e.target.value);
-              if (contactStatus !== 'idle') setContactStatus('idle');
+              if (emailInvalid) validateEmail(e.target.value, false);
+              if (statusState) setStatusState(undefined);
+            }}
+            onInvalid={(e) => {
+              e.preventDefault();
+              validateEmail(contactEmail, true);
             }}
           />
+          <p id="email-error" aria-live="polite" hidden={!emailInvalid}>
+            {emailError}
+          </p>
           <label htmlFor="visitor-message">{t('message')} *</label>
           <textarea
             id="visitor-message"
             name="message"
-            maxLength={5000}
-            placeholder={`${t('message')}…`}
+            maxLength={MESSAGE_LIMIT}
+            aria-describedby="message-count"
+            placeholder={CONTACT_TEXT[lang].placeholders[2]}
             required
             value={contactMessage}
             onChange={(e) => {
-              setContactMessage(e.target.value);
-              if (contactStatus !== 'idle') setContactStatus('idle');
+              const val = e.target.value.slice(0, MESSAGE_LIMIT);
+              setContactMessage(val);
+              if (statusState) setStatusState(undefined);
             }}
           />
-          <button type="submit" disabled={!hasEndpoint || isSending}>
-            {isSending ? t('sending') : t('submit')}
+          <span
+            id="message-count"
+            data-limit={msgLen === MESSAGE_LIMIT ? 'true' : undefined}
+            aria-label={`${msgLen} / ${MESSAGE_LIMIT} ${MESSAGE_LIMIT_TEXT[lang][0]}`}
+          >
+            {msgLen} / {MESSAGE_LIMIT}
+          </span>
+          <button type="submit" disabled={isSending}>
+            {isSending ? CONTACT_TEXT[lang].sending : SUBMIT_BUTTON_LABELS[lang]}
           </button>
-          {!hasEndpoint && (
-            <p id="form-status" role="status">
-              {t('notice')}
-            </p>
-          )}
-          {hasEndpoint && contactStatus !== 'idle' && (
-            <p
-              id="form-status"
-              role="status"
-              className={contactStatus === 'sent' ? 'sent' : undefined}
-            >
-              {contactStatus === 'sending'
-                ? t('sending')
-                : contactStatus === 'sent'
-                  ? t('sent')
-                  : t('sendError')}
-            </p>
-          )}
-          <p>
+          <p
+            id="form-status"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+            data-state={statusState}
+          >
+            {statusMessage}
+          </p>
+          <p className="contact-links">
             <a href="mailto:hello@daniilcrow.com">hello@daniilcrow.com</a>
             <br />
             <a
@@ -684,10 +781,17 @@ export default function App() {
         effectiveCurrent.startsWith('project-')) &&
       activeEditorial.links
     ) {
+      const isTargetPress =
+        effectiveCurrent === 'press-tampa-bay-wave' ||
+        effectiveCurrent === 'press-500-global' ||
+        effectiveCurrent === 'press-svod';
+      const isTsvetnoy = effectiveCurrent === 'project-gallery-tsvetnoy';
       const lines =
         activeEditorial.body?.[lang] || activeEditorial.body?.en || [];
       return (
-        <article className="exhibition-entry">
+        <article
+          className={`exhibition-entry${isTsvetnoy ? ' tsvetnoy-entry' : ''}`}
+        >
           <p className="exhibition-meta">{localized(activeEditorial.meta, lang)}</p>
           {activeEditorial.image && (
             <figure className="exhibition-visualization">
@@ -706,29 +810,68 @@ export default function App() {
               <figcaption>{localized(photo.caption, lang)}</figcaption>
             </figure>
           ))}
-          {lines.map((line, idx) => (
-            <p key={idx}>{line}</p>
-          ))}
-          {activeEditorial.links.map((source, idx) => (
-            <p key={idx}>
-              <a href={source.url} target="_blank" rel="noopener noreferrer">
-                {localized(source.label, lang)}
-              </a>
-            </p>
-          ))}
+          {isTsvetnoy ? (
+            <div className="tsvetnoy-body">
+              {lines.map((line, idx) => (
+                <p
+                  key={idx}
+                  className={idx === 0 ? 'tsvetnoy-desc' : 'tsvetnoy-address'}
+                >
+                  {line}
+                </p>
+              ))}
+            </div>
+          ) : (
+            lines.map((line, idx) => (
+              <p key={idx}>{line}</p>
+            ))
+          )}
+          <div
+            className={
+              isTargetPress
+                ? 'press-links'
+                : isTsvetnoy
+                  ? 'tsvetnoy-links'
+                  : undefined
+            }
+          >
+            {activeEditorial.links.map((source, idx) => (
+              <p
+                key={idx}
+                className={
+                  isTargetPress
+                    ? 'press-link-item'
+                    : isTsvetnoy
+                      ? 'tsvetnoy-link-item'
+                      : undefined
+                }
+              >
+                <a
+                  href={source.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {localized(source.label, lang)}
+                </a>
+              </p>
+            ))}
+          </div>
           {activeEditorial.selected_exhibitions && (
-            <>
-              <h3>
+            <div className={isTsvetnoy ? 'tsvetnoy-exhibitions' : undefined}>
+              <h3 className={isTsvetnoy ? 'tsvetnoy-exhibitions-heading' : undefined}>
                 {localized(activeEditorial.selected_exhibitions.heading, lang)}
               </h3>
               {activeEditorial.selected_exhibitions.entries.map((entry, idx) => (
-                <p key={idx}>
+                <p
+                  key={idx}
+                  className={isTsvetnoy ? 'tsvetnoy-exhibition-item' : undefined}
+                >
                   <a href={entry.url} target="_blank" rel="noopener noreferrer">
                     {localized(entry.label, lang)}
                   </a>
                 </p>
               ))}
-            </>
+            </div>
           )}
         </article>
       );
@@ -758,7 +901,9 @@ export default function App() {
     mode === 'list'
       ? 'hero-mode'
       : '',
-    !isInfoPage && effectiveCurrent === 'Drawings' && mode === 'list'
+    !isInfoPage &&
+    (effectiveCurrent === 'Drawings' || effectiveCurrent === 'Works on Paper') &&
+    mode === 'list'
       ? 'drawings-fullwidth'
       : '',
   ]
@@ -780,6 +925,19 @@ export default function App() {
           </button>
         </h1>
         <div id="header-tools">
+          <div id="languages" aria-label="Language">
+            {LANGUAGES.map((l) => (
+              <button
+                key={l}
+                type="button"
+                data-lang={l}
+                aria-pressed={lang === l}
+                onClick={() => handleLanguageChange(l)}
+              >
+                {l.toUpperCase()}
+              </button>
+            ))}
+          </div>
           <button
             ref={menuToggleRef}
             id="menu-toggle"
@@ -925,6 +1083,11 @@ export default function App() {
         id="light"
         aria-label={t('viewer')}
         onClose={closeLightbox}
+        onClick={(e) => {
+          if (e.target === lightDialogRef.current) {
+            closeLightbox();
+          }
+        }}
         onTouchStart={(e) => {
           touchStartRef.current = {
             x: e.changedTouches[0].clientX,
@@ -932,6 +1095,7 @@ export default function App() {
           };
         }}
         onTouchEnd={(e) => {
+          if (shownWorks.length < 2) return;
           const dx = e.changedTouches[0].clientX - touchStartRef.current.x;
           const dy = e.changedTouches[0].clientY - touchStartRef.current.y;
           if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {

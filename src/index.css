@@ -111,9 +111,171 @@ main.contact-page #contact-form a:hover {color:#555;}
 }
 /* Keep a non-frame keyboard focus cue on the artwork caption. */
 #gallery figure:focus-visible > figcaption { text-decoration: underline; text-underline-offset: 3px; }
-[hidden] { display: none !important; }
-.work-description { display: block; }
-#contact-form button:disabled { opacity: 0.45; cursor: default; }
-#contact-form .hp-field { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-#form-status.sent { color: #222; }
+
+/* V99: compact gallery, independent of legacy desktop sidebar.
+   Mobile composition: name + menu, centered series/date, full-width artworks. */
+@media (max-width:1390px), (hover:none) and (pointer:coarse) and (max-device-width:1024px) {
+  #site-header {position:relative; display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; height:auto; min-height:100px; padding:27px 5vw; pointer-events:auto;}
+  #site-header h1 {position:static; margin:0; min-width:0; white-space:normal; font-size:clamp(23px,4.8vw,36px); line-height:1.2; letter-spacing:-.4px; background:transparent;}
+  #site-header h1 button {text-align:left; white-space:normal;}
+  #header-tools {position:static; display:flex; flex:0 0 auto; gap:0;}
+  #header-tools > #languages {display:none;}
+  #menu-toggle {display:flex; flex-direction:column; align-items:center; justify-content:center; width:44px; height:44px; padding:8px; gap:5px;}
+  #menu-toggle span {width:100%; height:2px; margin:0;}
+  body > aside {display:none;}
+  main, main.contact-page {position:relative; margin:0; width:100%; min-width:0; padding:24px 5vw 52px;}
+  main > #heading {width:100%; margin:0 0 12px; font-size:clamp(21px,4.9vw,32px); line-height:1.2; text-align:center; font-weight:700; overflow-wrap:break-word;}
+  #years {width:100%; margin:0 0 8px; min-height:0; font-size:clamp(16px,3.7vw,22px); line-height:1.4; text-align:center;}
+  #toolbar {position:static; display:flex; justify-content:flex-end; align-items:center; gap:14px; margin:0 0 14px;}
+  #toolbar button {font-size:12px; padding:7px 4px; min-height:32px;}
+  #gallery, #info {width:100%; min-width:0;}
+  #gallery:not(.grid-mode) > figure, #gallery.hero-mode > figure:first-child {width:100%; margin:0 0 26px;}
+  #gallery:not(.grid-mode) > figure > img, #gallery.hero-mode > figure:first-child > img {display:block; width:100%; max-width:100%; height:auto; max-height:none; margin:0; object-fit:contain;}
+  #gallery > figure > figcaption {margin:9px 0 0; color:#999; font-size:clamp(14px,3.3vw,17px); line-height:1.45; text-align:center; overflow-wrap:anywhere;}
+  #gallery.grid-mode {grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px 10px;}
+  #gallery.grid-mode > figure {min-width:0; margin:0;}
+  #gallery.grid-mode > figure > figcaption {text-align:left; font-size:12px; color:#222;}
+  main #info {max-width:700px; margin:0 auto; padding:0; overflow-wrap:anywhere;}
+  main #info img {max-width:100%; height:auto;}
+  main.about-page > #heading {margin-bottom:32px;}
+  main.contact-page > #heading {font-size:20px; font-weight:400;}
+  main.contact-page #info {padding:0;}
+  #contact-form {margin-top:24px;}
+  #contact-form input,#contact-form textarea {font-size:16px;}
+  #menu-panel {position:fixed; inset:0; width:100%; height:100%; height:100dvh; overflow-y:auto; overscroll-behavior:contain;}
+  #menu-close {top:12px; right:3vw; width:48px; height:48px;}
+  #compact-nav {padding:64px 5vw 40px;}
+  #compact-nav nav {align-items:center; flex-direction:column; flex-wrap:nowrap;}
+  #compact-nav nav button[data-page], #compact-nav nav a {max-width:100%; padding:12px 0; font-size:clamp(16px,4vw,24px); line-height:1.35;}
+  #compact-nav nav h3 {font-size:clamp(16px,4vw,24px); margin:14px 0 0; padding:8px 0;}
+  #compact-nav #languages {display:flex; justify-content:center; flex-wrap:wrap; gap:18px; margin:20px 0 0;}
+  #compact-nav #languages button {min-width:32px; min-height:40px; font-size:14px;}
+  #light {position:fixed; inset:0; width:100%; height:100%; height:100dvh; padding:56px 5vw 80px;}
+  #light #large {max-width:100%; max-height:calc(100dvh - 205px); min-height:0; object-fit:contain;}
+  #light #caption {max-height:80px; overflow:auto; font-size:13px;}
+  #light #close {top:5px; right:5px;}
+  #light #prev,#light #next {top:auto; bottom:15px; transform:none; width:44px; height:44px; font-size:32px;}
+  #light #prev {left:calc(50% - 54px);}
+  #light #next {right:calc(50% - 54px);}
+}
+@media (max-width:550px) {
+  #site-header {min-height:100px; padding-top:28px; padding-bottom:28px;}
+  main, main.contact-page {padding-top:22px;}
+  main > #heading {font-size:22px;}
+}
+@media (max-width:350px) {
+  #site-header h1 {font-size:22px;}
+  main > #heading {font-size:20px;}
+}
+
+/* V101: restore V99 contact dimensions and typography; retain V100 visual and submission states. */
+#contact-form input,#contact-form textarea{border-radius:4px;background:#fff;color:#333;box-shadow:none;}
+#contact-form input::placeholder,#contact-form textarea::placeholder{color:#aaa;opacity:1;}
+#contact-form input:focus,#contact-form textarea:focus{border-color:#888;outline:1px solid #888;outline-offset:0;}
+#contact-form button[type=submit]{border:1px solid #888;border-radius:6px;color:#333;background:#fff;cursor:pointer;transition:background .15s,color .15s;}
+@media(hover:hover){#contact-form button[type=submit]:hover:not(:disabled){background:#333;color:#fff;}}
+#contact-form button[type=submit]:active:not(:disabled){background:#222;color:#fff;}
+#contact-form button[type=submit]:disabled{opacity:.6;cursor:wait;}
+#form-status{margin:16px 0 0;}
+#form-status:empty{display:none;}
+#form-status[data-state=error]{color:#a12e2e;}
+/* V102: inline email validation without changing the normal form layout. */
+#contact-form #visitor-email[aria-invalid=true]{border-color:#a12e2e;outline-color:#a12e2e;}
+#contact-form #email-error{color:#a12e2e;font:400 13px/1.4 Arial,Helvetica,sans-serif;margin:-23px 0 23px;}
+#contact-form #email-error[hidden]{display:none!important;}
+@media(max-width:850px){#contact-form #email-error{margin:-15px 0 16px;}}
+/* V103: character counter in the original textarea spacing. */
+#contact-form #visitor-message{margin-bottom:0;}
+#contact-form #message-count{display:block;text-align:right;color:#999;font:400 12px/18px Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums;margin:2px 0 12px;}
+#contact-form #message-count[data-limit=true]{color:#555;}
+@media(max-width:850px){#contact-form #message-count{margin-bottom:4px;}}
+
+/* V104: separate contact links from the submit button. */
+#contact-form .contact-links{margin-top:44px;}
+@media(max-width:850px){#contact-form .contact-links{margin-top:36px;}}
+
+/* Contact page: completely hide honeypot anti-spam field from visual layout */
+#contact-form .hp-field {
+  position: absolute !important;
+  left: -9999px !important;
+  width: 1px !important;
+  height: 1px !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+}
+
+/* Selected Press: restore original link spacing and formatting for Tampa Bay Wave, 500 Global, and SVOD */
+.press-links {
+  margin-top: 24px !important;
+}
+.press-links .press-link-item {
+  display: block;
+  margin: 0 0 20px 0 !important;
+  line-height: 1.7;
+}
+.press-links .press-link-item:last-child {
+  margin-bottom: 0 !important;
+}
+.press-links .press-link-item a {
+  display: inline;
+  color: #999;
+  font-size: 17px;
+  font-weight: 400;
+  text-decoration: underline !important;
+  text-underline-offset: 3px;
+  transition: color 0.15s ease;
+}
+.press-links .press-link-item a:hover {
+  color: #555;
+}
+
+/* Gallery on Tsvetnoy: restore typography, vertical spacing, and link underlining */
+.tsvetnoy-body .tsvetnoy-desc {
+  margin: 0 0 24px 0 !important;
+  line-height: 1.7;
+}
+.tsvetnoy-body .tsvetnoy-address {
+  margin: 0 !important;
+  line-height: 1.7;
+}
+.tsvetnoy-links {
+  margin-top: 24px !important;
+}
+.tsvetnoy-links .tsvetnoy-link-item {
+  display: block;
+  margin: 0 !important;
+  line-height: 1.7;
+}
+.tsvetnoy-exhibitions {
+  margin-top: 32px !important;
+}
+.tsvetnoy-exhibitions .tsvetnoy-exhibitions-heading {
+  margin: 0 0 24px 0 !important;
+}
+.tsvetnoy-exhibitions .tsvetnoy-exhibition-item {
+  display: block;
+  margin: 0 0 20px 0 !important;
+  line-height: 1.7;
+}
+.tsvetnoy-exhibitions .tsvetnoy-exhibition-item:last-child {
+  margin-bottom: 0 !important;
+}
+.tsvetnoy-links .tsvetnoy-link-item a,
+.tsvetnoy-exhibitions .tsvetnoy-exhibition-item a {
+  display: inline;
+  color: #999;
+  font-size: 17px;
+  font-weight: 400;
+  text-decoration: underline !important;
+  text-underline-offset: 3px;
+  transition: color 0.15s ease;
+}
+.tsvetnoy-links .tsvetnoy-link-item a:hover,
+.tsvetnoy-exhibitions .tsvetnoy-exhibition-item a:hover {
+  color: #555;
+}
+
 

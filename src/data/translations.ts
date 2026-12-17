@@ -17,12 +17,9 @@ export const BASE_TRANSLATIONS: Record<Language, Record<string, string | string[
     touch: 'Get in touch',
     top: 'Back to top',
     name: 'Name',
-    email: 'Email address',
+    email: 'Email Address',
     message: 'Message',
     submit: 'Submit',
-    notice: 'Online submission is not yet enabled. In the meantime, please use the social links below.',
-    copied: 'Message copied. Nothing has been sent.',
-    notSent: 'Nothing has been sent. Please copy your message manually.',
     empty: 'Updates will be added here.',
     oil: 'Oil on linen',
     charcoal: 'Charcoal on paper',
@@ -39,9 +36,6 @@ export const BASE_TRANSLATIONS: Record<Language, Record<string, string | string[
     inquiry: 'Inquire',
     availability: 'Availability and prices are confirmed by the artist upon request.',
     untitled: 'Untitled',
-    sending: 'Sending…',
-    sent: 'Thank you. Your message has been sent.',
-    sendError: 'Could not send the message right now. Please try again or email hello@daniilcrow.com.',
   },
   es: {
     About: 'CV y contacto',
@@ -60,9 +54,6 @@ export const BASE_TRANSLATIONS: Record<Language, Record<string, string | string[
     email: 'Correo electrónico',
     message: 'Mensaje',
     submit: 'Enviar',
-    notice: 'El envío en línea aún no está habilitado. Mientras tanto, utilice los enlaces sociales de abajo.',
-    copied: 'Mensaje copiado. No se ha enviado nada.',
-    notSent: 'No se ha enviado nada. Copie el mensaje manualmente.',
     empty: 'Aquí se añadirán novedades.',
     oil: 'Óleo sobre lino',
     charcoal: 'Carboncillo sobre papel',
@@ -79,9 +70,6 @@ export const BASE_TRANSLATIONS: Record<Language, Record<string, string | string[
     inquiry: 'Consultar',
     availability: 'El artista confirma la disponibilidad y los precios previa consulta.',
     untitled: 'Sin título',
-    sending: 'Enviando…',
-    sent: 'Gracias. Su mensaje ha sido enviado.',
-    sendError: 'No se pudo enviar el mensaje en este momento. Inténtelo de nuevo o escriba a hello@daniilcrow.com.',
   },
   de: {
     About: 'Lebenslauf & Kontakt',
@@ -100,9 +88,6 @@ export const BASE_TRANSLATIONS: Record<Language, Record<string, string | string[
     email: 'E-Mail-Adresse',
     message: 'Nachricht',
     submit: 'Absenden',
-    notice: 'Der Online-Versand ist noch nicht aktiviert. Bitte nutzen Sie vorerst die unten stehenden sozialen Links.',
-    copied: 'Nachricht kopiert. Es wurde nichts gesendet.',
-    notSent: 'Es wurde nichts gesendet. Bitte kopieren Sie Ihre Nachricht manuell.',
     empty: 'Neue Inhalte folgen.',
     oil: 'Öl auf Leinwand (Leinen)',
     charcoal: 'Kohle auf Papier',
@@ -119,9 +104,6 @@ export const BASE_TRANSLATIONS: Record<Language, Record<string, string | string[
     inquiry: 'Anfragen',
     availability: 'Verfügbarkeit und Preise werden vom Künstler auf Anfrage bestätigt.',
     untitled: 'Ohne Titel',
-    sending: 'Wird gesendet…',
-    sent: 'Vielen Dank. Ihre Nachricht wurde gesendet.',
-    sendError: 'Die Nachricht konnte derzeit nicht gesendet werden. Bitte versuchen Sie es erneut oder schreiben Sie an hello@daniilcrow.com.',
   },
   ru: {
     About: 'Биография и контакты',
@@ -140,9 +122,6 @@ export const BASE_TRANSLATIONS: Record<Language, Record<string, string | string[
     email: 'Электронная почта',
     message: 'Сообщение',
     submit: 'Отправить',
-    notice: 'Отправка через сайт пока не подключена. Пока вы можете связаться с художником через социальные сети по ссылкам ниже.',
-    copied: 'Сообщение скопировано. Ничего не отправлено.',
-    notSent: 'Сообщение не отправлено. Скопируйте его вручную.',
     empty: 'Здесь будут добавлены новые материалы.',
     oil: 'Холст (лён), масло',
     charcoal: 'Бумага, уголь',
@@ -159,10 +138,61 @@ export const BASE_TRANSLATIONS: Record<Language, Record<string, string | string[
     inquiry: 'Узнать подробнее',
     availability: 'Наличие и цены уточняются у художника по запросу.',
     untitled: 'Без названия',
-    sending: 'Отправка…',
-    sent: 'Спасибо! Ваше сообщение отправлено.',
-    sendError: 'Не удалось отправить сообщение. Попробуйте ещё раз или напишите на hello@daniilcrow.com.',
   },
+};
+
+export const CONTACT_TEXT = {
+  en: {
+    placeholders: ['Your Name...', 'Your Email Address...', 'Your Message...'] as [string, string, string],
+    sending: 'Sending...',
+    success: 'Thank you! Your message has been sent.',
+    error: 'Your message could not be sent. Please try again.',
+    invalid: 'Please complete all required fields.',
+  },
+  es: {
+    placeholders: ['Tu nombre...', 'Tu correo electrónico...', 'Tu mensaje...'] as [string, string, string],
+    sending: 'Enviando...',
+    success: '¡Gracias! Tu mensaje se ha enviado.',
+    error: 'No se pudo enviar tu mensaje. Inténtalo de nuevo.',
+    invalid: 'Completa todos los campos obligatorios.',
+  },
+  de: {
+    placeholders: ['Ihr Name...', 'Ihre E-Mail-Adresse...', 'Ihre Nachricht...'] as [string, string, string],
+    sending: 'Wird gesendet...',
+    success: 'Vielen Dank! Ihre Nachricht wurde gesendet.',
+    error: 'Ihre Nachricht konnte nicht gesendet werden. Bitte versuchen Sie es erneut.',
+    invalid: 'Bitte füllen Sie alle Pflichtfelder aus.',
+  },
+  ru: {
+    placeholders: ['Ваше имя...', 'Ваш email...', 'Ваше сообщение...'] as [string, string, string],
+    sending: 'Отправка...',
+    success: 'Спасибо! Ваше сообщение отправлено.',
+    error: 'Не удалось отправить сообщение. Пожалуйста, попробуйте ещё раз.',
+    invalid: 'Пожалуйста, заполните все обязательные поля.',
+  },
+};
+
+export const EMAIL_VALIDATION_TEXT: Record<Language, [string, string]> = {
+  en: ['Please enter your email address.', 'Please enter a valid email address (e.g. name@example.com).'],
+  es: ['Introduce tu correo electrónico.', 'Introduce una dirección de correo válida (p. ej. nombre@example.com).'],
+  de: ['Bitte geben Sie Ihre E-Mail-Adresse ein.', 'Bitte geben Sie eine gültige E-Mail-Adresse ein (z. B. name@example.com).'],
+  ru: ['Пожалуйста, укажите ваш email.', 'Пожалуйста, укажите корректный email (например, name@example.com).'],
+};
+
+export const MESSAGE_LIMIT = 3000;
+
+export const MESSAGE_LIMIT_TEXT: Record<Language, [string, string]> = {
+  en: ['characters used', 'Please limit your message to 3,000 characters.'],
+  es: ['caracteres utilizados', 'Limite su mensaje a 3.000 caracteres.'],
+  de: ['Zeichen verwendet', 'Bitte beschränken Sie Ihre Nachricht auf 3.000 Zeichen.'],
+  ru: ['символов использовано', 'Сообщение должно содержать не более 3000 символов.'],
+};
+
+export const SUBMIT_BUTTON_LABELS: Record<Language, string> = {
+  en: 'Submit',
+  es: 'Enviar',
+  de: 'Absenden',
+  ru: 'Отправить',
 };
 
 export const PROJECTS_HEADINGS: Record<Language, string> = {
