@@ -342,38 +342,5 @@ button:focus-visible, a:focus-visible {
   outline-offset: 4px !important;
 }
 
-/* Gallery layout refinements matching Vladimir Semenskiy reference */
-/* List view adjustments */
-main:has(#gallery:not(.grid-mode)) > h2#heading {
-  margin-top: -8px !important;
-  margin-bottom: 12px !important;
-}
-main:has(#gallery:not(.grid-mode)) > #years {
-  margin-bottom: 38px !important;
-}
-#gallery:not(.grid-mode) > figure:first-child {
-  margin-top: -15px !important;
-}
-
-/* Grid view adjustments */
-#gallery.grid-mode ~ h2#heading,
-#gallery.grid-mode ~ #years {
-  display: none !important;
-}
-main:has(#gallery.grid-mode) {
-  padding-top: 64px !important;
-}
-#gallery.grid-mode ~ #toolbar {
-  top: 64px !important;
-  right: 1.6vw !important;
-  margin: 0 0 24px !important;
-}
-@media(max-width:1390px) {
-  main:has(#gallery.grid-mode) {
-    padding-top: clamp(18px, 2.3vw, 32px) !important;
-  }
-}
-
-
 
 
