@@ -71,7 +71,7 @@ main.about-page #info > .bio-photo{width:min(100%,440px);margin:0 auto 42px 0;}
 
 /* V31: lighter section headings and generous biography spacing */
 main > h2#heading{font-weight:600;}
-main.about-page > h2#heading{margin-bottom:clamp(72px,9vw,150px);}
+main.about-page > h2#heading{margin-bottom:clamp(70px,5.2vw,92px);}
 @media(max-width:550px){main.about-page > h2#heading{margin-bottom:58px;}}
 
 .exhibition-entry{margin:55px 0 80px}.exhibition-entry h3{font-size:25px;font-weight:500;margin:0 0 8px}.exhibition-subtitle{margin:0 0 30px;color:#666}.exhibition-poster{display:block;width:min(100%,560px);height:auto;margin:0 0 24px}.exhibition-meta{font-size:15px;color:#666;margin-bottom:32px}.exhibition-entry p{line-height:1.7}@media(max-width:550px){.exhibition-entry{margin-top:32px}}
@@ -341,6 +341,56 @@ button:focus-visible, a:focus-visible {
   outline: 2px solid #777 !important;
   outline-offset: 4px !important;
 }
+
+/* Grid view gallery refinements: dedicated toolbar in normal document flow, right-aligned above artworks */
+#toolbar button:hover {
+  color: #222;
+}
+
+@media(min-width: 1391px) {
+  main.grid-mode,
+  main:has(#gallery.grid-mode) {
+    padding-top: 58px !important;
+  }
+  main.grid-mode > #toolbar,
+  main:has(#gallery.grid-mode) > #toolbar {
+    position: static !important;
+    top: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    display: flex !important;
+    justify-content: flex-end !important;
+    align-items: center !important;
+    width: 100% !important;
+    margin: 0 0 14px 0 !important;
+    gap: 14px !important;
+  }
+  main.grid-mode > #gallery.grid-mode,
+  main:has(#gallery.grid-mode) > #gallery.grid-mode {
+    margin-top: 0 !important;
+  }
+}
+
+@media(max-width: 1390px), (hover:none) and (pointer:coarse) and (max-device-width:1024px) {
+  main.grid-mode,
+  main:has(#gallery.grid-mode) {
+    padding-top: 14px !important;
+  }
+  main.grid-mode > #toolbar,
+  main:has(#gallery.grid-mode) > #toolbar {
+    position: static !important;
+    display: flex !important;
+    justify-content: flex-end !important;
+    align-items: center !important;
+    width: 100% !important;
+    margin-top: 0 !important;
+    margin-bottom: 10px !important;
+  }
+}
+
+
+
 
 
 

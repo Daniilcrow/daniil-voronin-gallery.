@@ -927,6 +927,7 @@ export default function App() {
   const mainClassNames = [
     effectiveCurrent === 'Contact' ? 'contact-page' : '',
     effectiveCurrent === 'About' ? 'about-page' : '',
+    !isInfoPage && mode === 'grid' ? 'grid-mode' : '',
   ]
     .filter(Boolean)
     .join(' ');
@@ -999,10 +1000,14 @@ export default function App() {
       </aside>
 
       <main className={mainClassNames || undefined}>
-        <h2 id="heading">{headingText}</h2>
-        <p id="years" hidden={isInfoPage}>
-          {yearsText}
-        </p>
+        {!(mode === 'grid' && !isInfoPage) && (
+          <>
+            <h2 id="heading">{headingText}</h2>
+            <p id="years" hidden={isInfoPage}>
+              {yearsText}
+            </p>
+          </>
+        )}
 
         <div id="toolbar" hidden={isInfoPage}>
           <button
