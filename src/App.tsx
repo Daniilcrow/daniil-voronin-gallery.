@@ -302,7 +302,7 @@ export default function App() {
 
   const handleContactSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (contactHoney) return;
+    if (contactHoney || contactStatus === 'sending') return;
     const nameVal = contactName.trim();
     const emailVal = contactEmail.trim();
     const messageVal = contactMessage.trim();
@@ -346,7 +346,16 @@ export default function App() {
         cache: 'no-store',
       });
       clearTimeout(timer);
-      if (!response.ok) throw new Error('Request failed');
+
+      if (!response.ok) {
+        throw new Error('Request failed');
+      }
+
+      const data = await response.json() as { success?: boolean };
+      if (!data || data.success !== true) {
+        throw new Error('Server returned unsuccessful response');
+      }
+
       setContactName('');
       setContactEmail('');
       setEmailInvalid(false);
@@ -725,7 +734,12 @@ export default function App() {
             <p className="exhibition-subtitle">{localized(ex.subtitle, lang)}</p>
             {ex.visualization && (
               <figure className="exhibition-visualization">
-                <img src={ex.visualization} alt={localized(ex.title, lang)} />
+                <img
+                  src={ex.visualization}
+                  alt={localized(ex.title, lang)}
+                  loading={idx === 0 ? 'eager' : 'lazy'}
+                  {...(idx === 0 ? { fetchPriority: 'high' } : {})}
+                />
                 <figcaption>{EXHIBITION_VISUALIZATION_LABELS[lang]}</figcaption>
               </figure>
             )}
@@ -743,6 +757,7 @@ export default function App() {
                 className="exhibition-poster"
                 src={ex.poster}
                 alt={localized(ex.title, lang)}
+                loading="lazy"
               />
             )}
           </article>
@@ -757,6 +772,8 @@ export default function App() {
               <img
                 src={activeEditorial.image}
                 alt={localized(activeEditorial.image_caption, lang)}
+                loading="eager"
+                fetchPriority="high"
               />
               <figcaption>
                 {localized(activeEditorial.image_caption, lang)}
